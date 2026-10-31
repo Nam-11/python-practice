@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+
+\newcommand{\duedate}{March 6, 2024 at 11:00am}
+\newcommand{\instructor}{Tselil Schramm}
+\newcommand{\hwnumber}{8}
+\def\solutionson{0}
+\usepackage{hw}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\set}[1]{\lbrace #1 \rbrace}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\sign}{\mathrm{sign}}
+\newcommand{\vol}{\mathrm{vol}}
+\newcommand{\opt}{^{\star}}
+\newcommand{\upo}{^{(1)}}
+\newcommand{\uptwo}{^{(2)}}
+\newcommand{\mcD}{\mathcal{D}}
+\newcommand{\toprob}{\stackrel{\mathrm{p}}{\to}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\dhel}{{H^2}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\val}{\mathrm{val}}
+
+
+\newcommand{\TD}{\mathrm{TD}}
+\newcommand{\VCD}{\mathrm{VCD}}
+
+
+\begin{document}
+
+\title{Homework 8: VC Dimension \& Chaining}
+\date{}
+\author{}
+\maketitle
+
+Each problem in this homework assignment is weighted equally.
+Multi-part problems are not necessarily ordered according to increasing difficulty; for parts $k<k'$, you may use the conclusion of part $(k)$ to solve part $(k')$ even if you did not complete part $(k)$.
+You may use Mathematica or some other software for calculations (but don't get too rusty; you won't have access to this resource on the exam).
+You may work in groups, but you are responsible for your own work, and you must write up your own answers (try to keep them {\em clear} and {\em concise}).
+
+
+
+\begin{enumerate}
+\item \textbf{Behavior of VC under operations.}
+Suppose that $\calF,\calG$ are Boolean function classes with the same domain $\calX$.
+For a set of points $X = X_1,\ldots,X_n \in \calX$, define $\calF(X) = \{(f(X_1),\ldots,f(X_n)) \mid f \in \calF\}$.
+Define the union and intersection\footnote{``Union'' and ``intersection'' refer to the behavior of $f$ and $g$ as indicators for sets.} operations
+\[ 
+\calF \cup \calG = \{x \mapsto \max(f(x),g(x)) \mid f \in \calF, g \in \calG\}, \quad
+ \calF \cap \calG = \{x \mapsto \min(f(x),g(x)) \mid f \in \calF, g \in \calG\}.
+\]
+\begin{enumerate}
+\item
+Show that $|(\calF\cap\calG)(X)| \le |\calF(X)| \cdot |\calG(X)|$ and conclude that $\VCD(\calF\cap\calG) \le \VCD(\calF)+\VCD(\calG)$ (and argue the same holds for $\calF \cup \calG$).
+\item 
+Show that the set of left-sided half-intervals in $\R^d$,
+\[
+\calF_{\mathrm{left}}^d = \{x \mapsto \Ind[x_1 \le t_1, x_2 \le t_2,\ldots,x_d \le t_d] \mid t \in \R^d\}
+\]
+has $\VCD(\calF_{\mathrm{left}}^d) = d$.
+Then, conclude a Glivenko-Cantelli theorem for distributions over $\R^d$.
+\end{enumerate}
+
+\item \textbf{VC talent show.}
+For each function class below, give an upper bound on the VC dimension (or prove that the VC dimension is infinite).
+\begin{enumerate}
+\item The class of degree-$k$ polynomial threshold functions, $\Ind[p(x) \ge t]$ for $t \in \R$ and $p:\R^d \to \R$ a degree-$k$ polynomial.
+\item The class of convex polygons in $\R^2$.
+\item The class of all functions on $\R^d$ of the form $g_f(x) = f(\sign(x))$, ranging over functions $f:\{\pm 1\}^d \to \{0,1\}$, and $\sign(x)_i = \Ind[x_i \ge 1] - \Ind[x_i < 1]$ for each $i \in [d]$.
+\end{enumerate}
+
+\item \textbf{Covering number bounds from VC bounds.}
+For a class of functions $\calF$ from $\calX \to \R$ and $\bbP$ a distribution over $\calX$, define the $L^1(\bbP)$ norm $\|f-g\|_{1} = \bbP|f-g|$.
+In this problem, you will show that if $\calF$ is a class of Boolean functions $f:\calX \to \{0,1\}$ with $\VCD(\calF) \le k$, then the $\eps$-covering number of the metric space $(\calF,L^1(\bbP))$ is at most
+\begin{align}
+\calN(\calF,L^1(\bbP),\eps) \le C_k \cdot \left(\frac{5}{\eps}\right)^{2k},\label{eq:l1b}
+\end{align}
+where $C_k$ is a constant depending only on $k$.
+\begin{enumerate}
+\item Argue briefly that the $1$-packing number of $(\calF,L^1(\bbP))$ is 1.
+\item Let $f_1,\ldots,f_N$ be a maximal $\delta$-packing of $(\calF,L^1(\bbP))$ with $\delta < 1$.
+Suppose we sample $X_1,\ldots,X_n \sim \bbP$ independently, and define $S_a = \{j \in [n] \mid f_a(X_j) = 1\}$ to be the subset of samples which are assigned $1$ by $f_a$.
+Argue that with probability at least $1-\binom{N}{2}(1-\delta)^n$, the sets $S_i$ are mutually disjoint.
+\item Use part (b) and the bound on the VC dimension of $\calF$ to show that $N \le \max\left(2,\left(\frac{5\log N}{\delta}\right)^k\right)$.
+\item Use part (c) to prove \pref{eq:l1b} with $C_k = (2k)^{2k}$.
+\end{enumerate}
+
+\item \textbf{Fitting Lipschitz functions.}
+In this problem, we observe pairs $(X_i,Y_i) \in [0,1]\times[0,1]$, where $X_i$ are sampled independently from a distribution $\bbP$.
+We have that $Y_i = h(X_i)$ for some unknown $h$, and our goal is to fit a function $f$ from the class $\calF_L$ of $L$-Lipschitz functions from $[0,1]\to[0,1]$.
+For functions $f,g:[0,1]\to[0,1]$, define $\|f-g\|_\infty = \sup_{t \in [0,1]} |f(t)-g(t)|$.
+
+Let $L_n(f) = \frac{1}{n}\sum_{i=1}^n (f(X_i) - Y_i)^2$ be the empirical risk of $f$, and let $L(f) = \E[ (f(X)-Y)^2]$
+\begin{enumerate}
+\item Show that the empirical process $X_f = L_n(f) - \E[L(f)]$ is a $\sigma$-subgaussian process, where $\sigma$ is proportional (up to constants which may depend on $L$ and $n$) to the $\|\cdot\|_\infty$ norm on Lipschitz functions.
+\item Show that there exists a universal constant $C$ (which does not depend on $\eps$ or $\ell$) such that the covering number $\calN(\calF_L, \|\cdot\|_\infty,\eps) \le \exp\left(C\frac{L}{\eps}\right)$ for all $\eps > 0$.
+\item Use the entropy integral inequality to show that
+\[
+\E \sup_{f \in \calF_L} \left|L_n(f) - L(f)\right| \le \frac{C'}{\sqrt{n}},
+\]
+where $C'$ is a universal constant which may depend on $L$ (but not $n$).
+\item Prove a generalization bound for the empirical risk minimizer $\hat f = \argmin_{f \in \calF_L} L_n(f)$.
+\end{enumerate}
+\item \textbf{Lower bounds on supremum of a Gaussian process.} The Sudakov-Fernique inequality states that if $(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ are two mean-zero Gaussian processes satisfying, for all $s,t \in T$,
+\[
+\E[(X_t-X_s)^2] \le \E[(Y_t-Y_s)^2],
+\]
+then $\E[\sup_{t \in T} X_t] \le \E[\sup_{t \in T} Y_t]$. 
+This inequality has many applications; here you'll use it to show a ``partial converse'' to the Dudley entropy inequality.
+\begin{enumerate}
+\item To build intuition for this inequality, explain why the conclusion of the inequality makes sense in the case where $Y_1,\ldots,Y_n$ are sampled i.i.d. from $\calN(0,1)$, and for some $\eps > 0$, $X_1,\ldots,X_n$ have the form $X_i = Z + \zeta_i$ for $Z \sim \calN(0,1-\eps)$ and $\zeta_i$ sampled i.i.d. from $\calN(0,\eps)$.
+\item Suppose $(Y_t)_{t \in T}$ is a mean-zero Gaussian process on the metric space $(T,\rho)$, with $\E(Y_t-Y_s)^2 = \rho(s,t)^2$. 
+Use the inequality to prove that for any $\eps > 0$, $\E\sup_{t \in T} Y_t \ge \frac{\eps}{\sqrt{2}} \sqrt{\log \calN(T,\rho,\eps)}$.
+
+\hint{Consider the process $Y_t$ restricted to an $\eps$-packing $P$ of $T$. 
+Can you define another process $X_t$ on $P$ for which you understand the supremum?}
+\end{enumerate}
+\end{enumerate}
+\end{document}

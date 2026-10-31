@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+
+\newcommand{\duedate}{March 13, 2024 at 11:00am}
+\newcommand{\instructor}{Tselil Schramm}
+\newcommand{\hwnumber}{9}
+\def\solutionson{1}
+\usepackage{hw}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\set}[1]{\lbrace #1 \rbrace}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\sign}{\mathrm{sign}}
+\newcommand{\vol}{\mathrm{vol}}
+\newcommand{\opt}{^{\star}}
+\newcommand{\upo}{^{(1)}}
+\newcommand{\uptwo}{^{(2)}}
+\newcommand{\mcD}{\mathcal{D}}
+\newcommand{\toprob}{\stackrel{\mathrm{p}}{\to}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\dhel}{{H^2}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\val}{\mathrm{val}}
+\newcommand{\conv}{\mathrm{conv}}
+
+
+\newcommand{\TD}{\mathrm{TD}}
+\newcommand{\VCD}{\mathrm{VCD}}
+
+
+\begin{document}
+
+\title{Homework 9: Computational Complexity}
+\date{}
+\author{}
+\maketitle
+
+Each problem in this homework assignment is weighted equally.
+Multi-part problems are not necessarily ordered according to increasing difficulty; for parts $k<k'$, you may use the conclusion of part $(k)$ to solve part $(k')$ even if you did not complete part $(k)$.
+You may use Mathematica or some other software for calculations (but don't get too rusty; you won't have access to this resource on the exam).
+You may work in groups, but you are responsible for your own work, and you must write up your own answers (try to keep them {\em clear} and {\em concise}).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{enumerate}
+\item \textbf{Please remember this.}
+In the computational complexity class NP, what do N and P stand for?
+Do we know for a fact that any problem in NP requires super-polynomial time to compute?
+
+
+\item \textbf{Computational complexity of eigenvector computation.}
+In this problem, you will explore the computational complexity of different procedures for computing the top eigenvector of a matrix.
+You may assume throughout the problem that bit complexity is not an issue, and that adding, subtracting, multiplying, and dividing any pair of real numbers takes $O(1)$ operations.
+
+Let $M \in \R^{d \times d}$ be a symmetric, real matrix, and let $\{(\lambda_i,v_i)\}_{i=1}^d$ be the eigenvalue, eigenvector pairs of $M$, with $\lambda_1 \ge \lambda_2 \ge \ldots \ge \lambda_d$.
+Suppose that $|\lambda_1| \ge (1+\eps)|\lambda_i|$ for all $i > 1$, where $\eps > 0$.
+\begin{enumerate}
+\item The {\em power iteration} algorithm is as follows: starting from a random initialization $x_0 \sim \calN(0,\Id_d)$, it computes for each $t > 0$ the iterate
+\[
+x_{t} = \frac{M x_{t-1}}{\|M x_{t-1}\|}.
+\]
+\begin{enumerate}
+\item What is the running time of $T$ steps of power iteration? 
+Express your answer in big-$O$ notation in terms of $T$ and $d$.
+
+\item Argue that with high probability over the choice of $x_0$, if $T = \Omega(\frac{1}{\eps}(\log d + \log \frac{1}{\delta}))$ then $|\langle x_T, v_1 \rangle| \ge 1-\delta$.
+
+\hint{Think of $x_{t}$ as the unit vector proportional to $M^t x_0$.
+Recall that the eigenbasis of $M$ forms an orthonormal basis for $\R^d$.}
+\item Demonstrate an $M$ such that if $T = o\left(\frac{1}{\eps}\right)\cdot \log d$, then with high probability $|\langle x_T,v_1\rangle|=o(1)$.
+\end{enumerate}
+\item Suppose now that you know $\lambda_1$.
+An alternative algorithm for computing $v_1$ is to use Gaussian elimination to solve the linear system $(M-\lambda_1 \Id)x = 0$.\footnote{In practice, no one computes eigenvectors of large matrices this way (in part because you need to know the eigenvalues first); they use the QR algorithm or related algorithms, which are ``spiritually'' related to Gaussian elimination and have similar running time, but they are more complicated to state.}
+\begin{enumerate}
+\item What is the running time of this algorithm?  Express your answer in big-$O$ notation.
+\end{enumerate}
+\item When would you prefer power iteration over Gaussian elimination (assuming you know $\lambda_1$)?
+\end{enumerate}
+
+\item \textbf{Comparing $\ell_1$ vs. $\ell_0$.}
+Let $k$ be a positive integer, and define the following two sets:
+\begin{align*}
+S_0 &= \{x \in \R^d \mid \|x\|_2 \le 1, \, \|x\|_0 \le k\}\\
+S_1 &= \{x \in \R^d \mid \|x\|_2 \le 1, \, \|x\|_1 \le \sqrt{k}\}.
+\end{align*}
+For any set $S$, let $\conv(S)$ denote the convex hull, and let $\overline{\conv}(S)$ denote the closure of the convex hull.
+\begin{enumerate}
+\item Prove that $\overline{\conv}(S_0) \subseteq S_1$.
+\item Prove that $S_1\subseteq 2 \cdot \overline{\conv}(S_0)$.
+
+\hint{You may find it helpful to greedily partition the vector into sub-vectors according to the magnitude of its coordinates.}
+\end{enumerate}
+
+\item \textbf{ RIP.}
+Recall that we say a matrix $X\in \R^{n \times d}$ satisfies the restricted isometry property of order $k$ with margin $\delta$ if for every $k \times k$ principal minor $M$ of $\frac{1}{n} X^\top X$, $\|M-\Id\|_{op}\le \delta$.
+\begin{enumerate}
+\item Suppose $X$ is an $n\times d$ matrix with independent mean-zero $O(1)$-subgaussian entries, each of variance $1$. 
+Show that if $n = \Omega(\frac{k \log \frac{d}{k}}{\min(\delta^2,\delta)})$,
+then with probability $\ge 0.99$, $X$ satisfies the restricted isometry property of order $k$ with margin $\delta$ (and prove your answer).
+\item Give an example of an $X$ which satisfies $\|X\|_\infty \le 1$, but does not satisfy the restricted isometry property of order $k$ with margin better than $k-1$.
+\end{enumerate}
+
+\item \textbf{ Rounding.}
+Suppose we observe pairs of covariates and labels, $\{(X_i,Y_i)\}_{i=1}^n\subset \R^d \times \R$, with
+\[
+Y_i = \langle X_i, \theta^* \rangle + Z_i,
+\] 
+where $\|\theta^*\|_0 = k \ll d$ and $Z_i \in \R$ are arbitrary noise.
+To solve for $\theta^*$, we may solve the constrained LASSO program
+\[
+\hat \theta = \argmin_{\theta \in \R^d} L_n(\theta) \,\,\mathrm{ s.t. } \|\theta\|_1 \le R, \quad \text{ where } L_n(\theta) :=\frac{1}{n}\|Y - X \theta\|^2_2,
+\]
+which is supposed to relax the program in which we have the $\ell_0$ constraint $\|\theta\|_0 \le k$.
+
+In class it was mentioned that when $X$ has the restricted eigenvalue property and when the noise $Z$ does not interact with $X$ too badly, we have the guarantee that $\hat\theta$ is close to $\theta^*$ in the sense that $\|\theta^* -\hat\theta\|\le \eps$ (see Wainwright Theorem 7.13b).
+
+We will analyze a rounding algorithm that takes as input $\hat\theta$ and produces a vector $\tilde\theta$ which satisfies $\|\tilde\theta\|_0 \le k$, while simultaneously ensuring that $L_n(\tilde\theta)$ is not too large compared to $L_n(\theta^*)$.
+\begin{enumerate}
+\item Define $S \subset [d]$ to be the support of $\theta^*$.
+Argue that $\|\hat \theta_{\bar{S}}\|_2 \le \eps$.
+\item 
+Let $L \subset [d]$ be the subset of $k$ entries in $\hat\theta$ which maximize $\|\hat\theta_L\|_2$.
+Argue that $\|\hat\theta_L - \theta^*\|_2 \le 2\eps$.
+\item 
+Suppose $X$ satisfies the restricted isometry property of order $2k$ with margin $\delta$.
+Argue that if we set $\tilde\theta = \hat\theta_L$, then the objective value of $\tilde{\theta}$ is not too much larger than that of $\theta^*$:
+\[
+L_n(\tilde\theta) \le (1+O(\eps))\cdot L_n(\theta^*) + O((1+\delta)(\eps+\eps^2))
+\]
+
+\hint{Write the difference $L_n(\tilde\theta) - L_n(\theta^*)$ explicitly; can you bound the difference using RIP?}
+\end{enumerate}
+
+\item \textbf{ Sparse PCA.}
+Consider the following toy model for the sparse PCA problem: you observe samples $X_1,\ldots,X_n \sim \calN(0,\Id + \frac{1}{100} vv^\top)$ over $\R^d$, where $\|v\|_2 = 1$ and $\|v\|_0 = k$.
+The goal is to approximate $v$.
+\begin{enumerate}
+\item
+Let $X \in \R^{n \times d}$ be the matrix whose rows are the $X_i$. 
+Argue that if $n = \Omega(k \log d)$, any optimizer of the program
+\[
+\hat u = \argmax_{u \in \R^d} \|X u\|^2\,\, \mathrm{ s.t. } \|u\|_2 \le 1,  \,\, \|u\|_0 \le k
+\]
+satisfies $|\langle \hat u, v\rangle| \ge 0.99$ with probability at least $0.99$.
+
+\hint{First argue that objective value of $u = v$ concentrates well around its expectation. 
+Then argue that with high probability, all feasible $u$ with $|\langle u,v \rangle| < .99$ will not achieve this value.}
+
+\item Give an algorithm with running time $d^{O(k)}$ for solving the optimization problem from part (a).
+\item Argue that if $n = \Omega(d)$, then the maximum eigenvector of $X^\top X$ approximates $v$ in the sense that $|\langle u,v \rangle| \ge 0.99$.
+Give an upper bound on the running time of computing the maximum eigenvector.
+
+\hint{You can use Theorem 4.5.5 of Vershynin without proof. 
+For the running time, you can appeal to your result from problem 1. }
+\item Argue that if $n = \Omega(k^2\log d)$ and if $\|v\|_\infty = \frac{1}{\sqrt{k}}$,\footnote{This constraint can be removed, but the approximation procedure then becomes more involved.} with high probability the $k$ largest diagonal entries of $X^\top X$ are those included in the support of $v$.
+Then suggest an algorithm for recovering $\hat{u}$ satisfying $\langle \hat{u},v\rangle \ge 0.99$ with probability at least $0.99$ (and give an upper bound on its running time).
+\end{enumerate}
+When $k\log d \ll n \ll \min(d,k^2)$, the sparse PCA problem has what is called an ``information-computation gap:'' as you showed in part (a), it is information theoretically possible to recover $v$ up to reasonable accuracy.
+However, we do not know any polynomial-time algorithms to approximate $v$, or even to \emph{hypothesis test} against the null model $X_i \sim \calN(0,\Id)$.
+In fact, the best algorithms we know are (roughly) the ones you analyzed in parts (c) and (d)), which require $n = \tilde\Omega(\min(d,k^2))$ to succeed.
+The theory of NP-hardness doesn't offer any explanations for why this might be.
+Tselil spends a bunch of time thinking about this whole situation.
+\end{enumerate}
+\end{document}
